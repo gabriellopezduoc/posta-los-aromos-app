@@ -34,6 +34,17 @@
   .hidden { display: none; }
   .bar { height: 10px; background: #e3ebe4; border-radius: 6px; overflow: hidden; margin: 8px 0; }
   .bar > div { height: 100%; background: #2e7d46; width: 0%; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+  .badge-atendido { background: #1e6b34; color: #fff; }
+  .badge-cancelado { background: #a31616; color: #fff; }
+  .badge-inasistencia { background: #8a4d00; color: #fff; }
+  .badge-confirmado { background: #1d4ed8; color: #fff; }
+  .badge-pendiente { background: #f2c94c; color: #4a3800; }
+  .badge-otro { background: #e3ebe4; color: #33463a; }
+  .exito { background: #e6f4ea; border: 1px solid #7fb98d; color: #14551f; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-weight: 600; }
+  tr.fila-destacada td { background: #fef3c7; }
+  @keyframes resaltarFila { from { background: #fde68a; } to { background: #fef3c7; } }
+  tr.fila-destacada td { animation: resaltarFila 1.2s ease-out; }
   code { background: #eef3ee; padding: 1px 5px; border-radius: 4px; }
 </style>
 </head>
@@ -97,6 +108,7 @@
         <div><button type="button" id="loadCitas">Ver citas</button></div>
       </div>
       <div id="citasTableWrap"><p class="muted">Elige un profesional y pulsa “Ver citas”.</p></div>
+      <p class="exito hidden" id="citasExito"></p>
       <p class="error hidden" id="citasError"></p>
     </section>
 
@@ -188,22 +200,38 @@ async function cargarProfesionales() {
 }
 
 const TERMINALES = ["ATENDIDA", "CANCELADA", "INASISTENCIA", "INASISTENCIA_AVISADA", "PROPUESTA_VENCIDA"];
+
+// Etiqueta visible en la columna Registro de asistencia (el estado interno
+// de la API sigue siendo ATENDIDA/CANCELADA/INASISTENCIA_AVISADA/...).
+function etiquetaEstado(estado) {
+  switch (estado) {
+    case "ATENDIDA": return { texto: "ATENDIDO", clase: "badge-atendido" };
+    case "CANCELADA": return { texto: "CANCELADO", clase: "badge-cancelado" };
+    case "INASISTENCIA":
+    case "INASISTENCIA_AVISADA": return { texto: "INASISTENCIA", clase: "badge-inasistencia" };
+    case "CONFIRMADA":
+    case "RESERVADA": return { texto: "CONFIRMADO", clase: "badge-confirmado" };
+    case "PENDIENTE_OTP": return { texto: "PENDIENTE OTP", clase: "badge-pendiente" };
+    case "PROPUESTA_VENCIDA": return { texto: "VENCIDO", clase: "badge-otro" };
+    default: return { texto: String(estado || "Sin estado"), clase: "badge-otro" };
+  }
+}
 function botonesAccion(cita) {
   if (TERMINALES.includes(cita.estado)) return '<span class="muted">—</span>';
   const id = Number(cita.id);
   let html = "";
   if (cita.estado === "PENDIENTE_OTP" || cita.estado === "RESERVADA") {
-    html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'confirmar'\">Confirmar</button> ";
+    html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'confirmar',this)\">Confirmar</button> ";
   }
   if (cita.estado === "CONFIRMADA" || cita.estado === "RESERVADA") {
-    html += '<button type="button" onclick="accionCita(' + id + ",'atendida'\">Marcar atendida</button> ";
+    html += '<button type="button" onclick="accionCita(' + id + ",'atendida',this)\">Marcar atendida</button> ";
   }
-  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'cancelar'\">Cancelar</button> ";
-  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'inasistencia'\">Avisar inasistencia</button>";
+  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'cancelar',this)\">Cancelar</button> ";
+  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'inasistencia',this)\">Avisar inasistencia</button>";
   return html;
 }
 
-async function cargarCitas() {
+async function cargarCitas(citaDestacadaId) {
   mostrarError("citasError", "");
   const profesionalId = $("profesional").value;
   if (!profesionalId) { mostrarError("citasError", "Primero carga un profesional."); return; }
@@ -214,8 +242,10 @@ async function cargarCitas() {
     if (!citas.length) { $("citasTableWrap").innerHTML = '<p class="muted">Sin citas para este profesional' + ($("citasFecha").value ? " en la fecha elegida" : "") + ".</p>"; return; }
     let html = "<table><thead><tr><th>Fecha · hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th><th>Registro de asistencia</th></tr></thead><tbody>";
     for (const c of citas) {
-      html += "<tr><td>" + escapar(c.fecha || "") + " " + escapar(c.hora_inicio || "") + "</td><td>#" + escapar(c.paciente_id) +
-        "</td><td>" + escapar(c.motivo || "") + "</td><td>" + escapar(c.estado || "") + "</td><td>" + botonesAccion(c) + "</td></tr>";
+      const et = etiquetaEstado(c.estado);
+      const destacada = Number(c.id) === Number(citaDestacadaId);
+      html += '<tr class="' + (destacada ? "fila-destacada" : "") + '"><td>' + escapar(c.fecha || "") + " " + escapar(c.hora_inicio || "") + "</td><td>#" + escapar(c.paciente_id) +
+        "</td><td>" + escapar(c.motivo || "") + '</td><td><span class="badge ' + et.clase + '">' + escapar(et.texto) + "</span></td><td>" + botonesAccion(c) + "</td></tr>";
     }
     $("citasTableWrap").innerHTML = html + "</tbody></table>";
   } catch (e) {
@@ -224,33 +254,48 @@ async function cargarCitas() {
 }
 $("loadCitas").addEventListener("click", cargarCitas);
 
-async function accionCita(horaId, tipo) {
+const MENSAJE_EXITO = {
+  confirmar: "confirmada (CONFIRMADO)",
+  atendida: "marcada como ATENDIDO",
+  cancelar: "CANCELADO (cupo liberado)",
+  inasistencia: "con aviso de INASISTENCIA (cupo liberado)",
+};
+
+async function accionCita(horaId, tipo, boton) {
   mostrarError("citasError", "");
+  const exitoEl = $("citasExito");
+  exitoEl.textContent = "";
+  exitoEl.classList.add("hidden");
+  const textoBoton = boton ? boton.textContent : "";
+  if (boton) { boton.disabled = true; boton.textContent = "Registrando…"; }
   try {
     if (tipo === "confirmar") {
       await apiJson("/citas/" + horaId + "/confirmar", { method: "PATCH", headers: headers() });
     } else if (tipo === "atendida") {
-      if (!confirm("¿Marcar la hora #" + horaId + " como ATENDIDA? Esto sube el contador de atendidas en el reporte.")) return;
+      if (!confirm("¿Marcar la hora #" + horaId + " como ATENDIDA? Esto sube el contador de atendidas en el reporte.")) { if (boton) { boton.disabled = false; boton.textContent = textoBoton; } return; }
       await apiJson("/citas/" + horaId + "/atendida", { method: "PATCH", headers: headers() });
     } else if (tipo === "cancelar") {
-      if (!confirm("¿Cancelar la hora #" + horaId + "? El cupo se libera y la cita queda CANCELADA (sujeto a REG-03).")) return;
+      if (!confirm("¿Cancelar la hora #" + horaId + "? El cupo se libera y la cita queda CANCELADA (sujeto a REG-03).")) { if (boton) { boton.disabled = false; boton.textContent = textoBoton; } return; }
       await apiJson("/citas/" + horaId + "/cancelar", {
         method: "POST",
         headers: headers({ "Idempotency-Key": crypto.randomUUID() }),
       });
     } else if (tipo === "inasistencia") {
       const motivo = prompt("Motivo del aviso de inasistencia (opcional):", "No pudo asistir");
-      if (motivo === null) return;
+      if (motivo === null) { if (boton) { boton.disabled = false; boton.textContent = textoBoton; } return; }
       await apiJson("/citas/" + horaId + "/inasistencia", {
         method: "POST",
         headers: headers({ "Idempotency-Key": crypto.randomUUID() }),
         body: JSON.stringify({ motivo: motivo || null }),
       });
     }
-    await cargarCitas();
+    await cargarCitas(horaId);
     await cargarReporte(); // refresca los conteos del reporte con el nuevo estado
+    exitoEl.textContent = "✓ Hora #" + horaId + " " + (MENSAJE_EXITO[tipo] || "actualizada") + ". El reporte se actualizó.";
+    exitoEl.classList.remove("hidden");
   } catch (e) {
     mostrarError("citasError", "No se pudo registrar el movimiento: " + e.message);
+    if (boton) { boton.disabled = false; boton.textContent = textoBoton; }
   }
 }
 
