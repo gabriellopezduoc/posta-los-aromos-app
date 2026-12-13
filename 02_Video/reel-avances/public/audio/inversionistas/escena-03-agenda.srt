@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:08,954
+Reservar toma segundos: elige tu hora con anticipación, suma hasta cinco representados por cuidador, y recibe recordatorios automáticos.
+
+2
+00:00:08,904 --> 00:00:12,666
+Reglas claras, sin filas ni llamadas perdidas.
+

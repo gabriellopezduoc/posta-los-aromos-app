@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:01,859
+Se corta internet?
+
+2
+00:00:01,809 --> 00:00:06,857
+Tu solicitud queda guardada cifrada como propuesta, nunca como reserva falsa.
+
+3
+00:00:06,857 --> 00:00:15,309
+Cuando vuelve la conexión, se sincroniza sola, en orden, sin duplicados… y si el cupo ya no está, te ofrecemos alternativas.
+

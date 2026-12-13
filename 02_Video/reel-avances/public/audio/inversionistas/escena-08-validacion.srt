@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:08,335
+Esto no es una maqueta: es un prototipo funcionando, probado hoy en una tablet real, con el flujo offline verificado de principio a fin.
+
+2
+00:00:08,285 --> 00:00:13,452
+Más de setenta pruebas automatizadas, y cada requisito trazado hasta su prueba.
+

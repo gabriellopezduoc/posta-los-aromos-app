@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:03,276
+La salud rural no puede depender de la señal.
+
+2
+00:00:03,226 --> 00:00:07,166
+MediApp Los Aromos está listo para pilotar en una posta real.
+
+3
+00:00:07,166 --> 00:00:08,750
+Conversemos.
+

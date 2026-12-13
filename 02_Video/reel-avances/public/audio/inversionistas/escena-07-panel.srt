@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:08,288
+Para el equipo de la posta, un panel web con la agenda diaria, auditoría completa y reportes de asistencia en CSV y PDF.
+
+2
+00:00:08,238 --> 00:00:12,630
+Resultados medidos contra una línea base del treinta y tres por ciento.
+
+3
+00:00:12,630 --> 00:00:15,190
+Lo que no se mide, no mejora.
+

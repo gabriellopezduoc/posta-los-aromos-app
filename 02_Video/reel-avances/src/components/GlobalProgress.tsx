@@ -10,7 +10,11 @@ export const GlobalProgress: React.FC = () => {
     extrapolateRight: 'clamp',
   });
   const elapsed = Math.floor(frame / FPS);
-  const stamp = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+  const totalSegundos = Math.floor(durationInFrames / FPS);
+  const formato = (s: number) =>
+    `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const stamp = formato(elapsed);
+  const total = formato(totalSegundos);
 
   return (
     <div
@@ -32,7 +36,7 @@ export const GlobalProgress: React.FC = () => {
         }}
       >
         <span>MEDIAPP · AVANCES</span>
-        <span>{stamp} / 03:00</span>
+        <span>{stamp} / {total}</span>
       </div>
       <div style={{height: 6, borderRadius: 3, background: C.line, overflow: 'hidden'}}>
         <div

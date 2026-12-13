@@ -31,7 +31,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render:gpu": "remotion render ReelAvances out/reel-avances.mp4 --gl=angle --hardware-acceleration=if-possible --video-bitrate=12M --concurrency=4 --pixel-format=yuv420p --codec=h264 --audio-bitrate=192k"
+    "render:gpu": "remotion render ReelAvances out/reel-avances.mp4 --gl=angle --hardware-acceleration=if-possible --video-bitrate=12M --concurrency=4 --pixel-format=yuv420p --codec=h264 --audio-bitrate=192k",
+    "render:inversionistas": "remotion render ReelInversionistas out/reel-inversionistas.mp4 --gl=angle --hardware-acceleration=if-possible --video-bitrate=12M --concurrency=4 --pixel-format=yuv420p --codec=h264 --audio-bitrate=192k"
   },
   "allowScripts": {
     "esbuild": false

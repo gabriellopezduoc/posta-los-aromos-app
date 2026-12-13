@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:06,204
+Y ojo: nada queda reservado hasta que confirmas con un código SMS de seis dígitos.
+
+2
+00:00:06,154 --> 00:00:08,297
+Cero reservas fantasma.
+
+3
+00:00:08,297 --> 00:00:10,786
+Cero cupos bloqueados por error.
+

@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:07,157
+Presentamos MediApp Los Aromos: la agenda digital de la posta rural, pensada para funcionar incluso sin conexión.
+
+2
+00:00:07,107 --> 00:00:10,452
+Una sola aplicación para pacientes y cuidadores.
+
+3
+00:00:10,452 --> 00:00:13,583
+Una sola API como única fuente de datos.
+
