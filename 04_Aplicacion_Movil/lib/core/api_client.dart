@@ -361,5 +361,67 @@ class ApiClient {
         .toList();
   }
 
+  // --- Reportes (HU-10; solo SALUD/ADMIN) ---
+
+  Map<String, String> _queryRango(String? desde, String? hasta) => {
+        if (desde != null && desde.isNotEmpty) 'fecha_desde': desde,
+        if (hasta != null && hasta.isNotEmpty) 'fecha_hasta': hasta,
+      };
+
+  Future<List<Map<String, dynamic>>> reporteAsistencia({
+    String? fechaDesde,
+    String? fechaHasta,
+  }) async {
+    final datos = await _enviar(
+      'GET',
+      '/reportes/asistencia',
+      query: _queryRango(fechaDesde, fechaHasta),
+    );
+    return (datos as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  Future<String> reporteAsistenciaCsv({
+    String? fechaDesde,
+    String? fechaHasta,
+  }) async {
+    final datos = await _enviar(
+      'GET',
+      '/reportes/asistencia',
+      query: {
+        ..._queryRango(fechaDesde, fechaHasta),
+        'formato': 'csv',
+      },
+    );
+    return datos as String;
+  }
+
+  /// Descarga el PDF (HU-10/T-10.3) como bytes; no pasa por `_procesar`
+  /// porque el cuerpo no es texto UTF-8.
+  Future<List<int>> reporteAsistenciaPdf({
+    String? fechaDesde,
+    String? fechaHasta,
+  }) async {
+    final uri = _uri(
+      '/reportes/asistencia.pdf',
+      _queryRango(fechaDesde, fechaHasta),
+    );
+    http.Response respuesta;
+    try {
+      respuesta = await _cliente
+          .get(uri, headers: _cabeceras)
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      throw ApiException(0, 'La API tardó demasiado en responder');
+    } on http.ClientException {
+      throw ApiException(0, 'No se pudo conectar con la API');
+    }
+    if (respuesta.statusCode < 200 || respuesta.statusCode >= 300) {
+      _procesar(respuesta); // siempre lanza ApiException con el detalle
+    }
+    return respuesta.bodyBytes;
+  }
+
   void dispose() => _cliente.close();
 }

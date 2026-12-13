@@ -77,7 +77,7 @@ El login es **JWT propio con RUT + password**. El token se envía como
 | Sync offline | `POST /sync/solicitudes`, `GET /sync/estado` |
 | Notificaciones | `GET /notificaciones` |
 | Clínico | `POST/GET /derivaciones`, `PATCH /derivaciones/{id}/estado`, `POST/GET /controles` |
-| Reportes | `GET /reportes/asistencia?formato=json\|csv`, `GET /reportes/asistencia.csv` |
+| Reportes | `GET /reportes/asistencia?formato=json\|csv\|pdf`, `GET /reportes/asistencia.csv`, `GET /reportes/asistencia.pdf` (con comparación vs línea base 33 %, T-10.4) |
 | Admin | `GET /admin/roles`, `PATCH /admin/usuarios/{id}/rol`, `GET /auditoria` |
 | Info pública | `GET /info/posta`, `/info/rondas`, `/info/emergencias` |
 
@@ -206,7 +206,7 @@ Todos son idempotentes (`IF NOT EXISTS`, bloques `DO`). Ver `docs/mapeo_supabase
 & ".venv\Scripts\python.exe" -m pytest -q
 ```
 
-26 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
+27 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
 idempotencia, FIFO con alternativas, auditoría, reportes, derivaciones e info pública. La
 matriz `RF → HU → endpoint → test` está en `docs/trazabilidad.md` y el plan del Sprint 3 en
 `docs/sprint3.md`.
@@ -249,7 +249,7 @@ app/
   routers/           12 routers (citas y horas exponen los 3 endpoints OTP)
   workers/           scheduler APScheduler (expira OTP + recordatorios + FIFO)
 sql/                 8 archivos revisables
-tests/               24 pruebas pytest
+tests/               27 pruebas pytest
 docs/sprint3.md      planificación del Sprint 3 (HU-04C + cierre visual)
 main.py              wrapper para uvicorn
 ```

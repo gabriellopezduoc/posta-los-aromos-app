@@ -46,6 +46,32 @@ def test_reportes_json_y_csv(cliente, crear_cupo, token_paciente, token_salud, t
     assert csv_directo.status_code == 200
 
 
+def test_reporte_pdf(cliente, crear_cupo, token_paciente, token_salud, token_admin):
+    cupo = crear_cupo(cupo_en_horas(30))
+    cliente.post(
+        "/citas",
+        json={"motivo": "Control general", "cupo_id": cupo.id},
+        headers=auth(token_paciente),
+    )
+
+    pdf_directo = cliente.get("/reportes/asistencia.pdf", headers=auth(token_admin))
+    assert pdf_directo.status_code == 200
+    assert "application/pdf" in pdf_directo.headers["content-type"]
+    assert pdf_directo.content.startswith(b"%PDF")
+    assert len(pdf_directo.content) > 500
+
+    pdf_param = cliente.get(
+        "/reportes/asistencia?formato=pdf", headers=auth(token_salud)
+    )
+    assert pdf_param.status_code == 200
+    assert pdf_param.content.startswith(b"%PDF")
+
+    sin_permiso = cliente.get(
+        "/reportes/asistencia.pdf", headers=auth(token_paciente)
+    )
+    assert sin_permiso.status_code == 403
+
+
 def test_auditoria_registra_acciones(cliente, crear_cupo, token_paciente, token_admin):
     cupo = crear_cupo(cupo_en_horas(30))
     cliente.post(

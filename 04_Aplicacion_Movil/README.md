@@ -23,6 +23,7 @@ Aplicación de pacientes y cuidadores de la Posta Rural Los Aromos. Consume
 | «Mis horas» con estados, detalle, cancelar y reprogramar (P2-4) | Implementado |
 | Seguimiento clínico: derivaciones (solicitar, ver estado y, como personal, cambiarlo) y controles periódicos (HU-08/HU-09) | Implementado |
 | Información pública: ficha de la posta, rondas médicas y contactos de emergencia (HU-11) | Implementado |
+| Reportes de asistencia por profesional con rango de fechas, CSV, PDF y comparación vs línea base 33 % (HU-10, solo personal) | Implementado |
 | APK Android instalable (`build_apk.ps1`, `dist/`) | Implementado |
 | Tema Material 3, español, Edge/Chrome/Android/iOS | Implementado |
 
@@ -185,7 +186,10 @@ flutter analyze
 flutter test
 ```
 
-Cobertura actual (**47 pruebas** de app + 3 de contrato omitidas por defecto):
+Cobertura actual (**53 pruebas** de app + 3 de contrato omitidas por defecto):
+
+- `test/reportes_tab_test.dart`: widget de reportes (línea base 33 %, bloqueo
+  sin rol), CSV y bytes PDF del cliente (6 pruebas).
 
 - `test/api_client_test.dart`: cabeceras de idempotencia, lote FIFO, errores,
   `/health`, query de filtros de agenda, cancelar/reprogramar, PATCH de

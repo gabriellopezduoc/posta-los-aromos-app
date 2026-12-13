@@ -36,7 +36,7 @@ y una prueba automatizada. Los códigos de HU siguen el refinamiento del informe
 ## Cobertura
 
 ```text
-26 tests, 0 fallos  (python -m pytest -q)
+27 tests, 0 fallos  (python -m pytest -q)
 ```
 
 El detalle del Sprint 3 (objetivo, backlog, tareas y pendientes Flutter) está en
@@ -58,11 +58,12 @@ La app vive en `../04_Aplicacion_Movil/` y consume solo esta API.
 | HU-08A/B | `/derivaciones/mias`, `POST /derivaciones`, `PATCH /derivaciones/{id}/estado` | Pestaña Seguimiento: solicitar derivación, ver estado y cambiarlo como personal | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
 | HU-09 | `/controles` | Controles periódicos en Seguimiento (lista + alta) | `test/seguimiento_info_test.dart` |
 | HU-11 | `/info/posta`, `/info/rondas`, `/info/emergencias` | Pestaña Información (posta, rondas, emergencias) | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
+| HU-10 | `/reportes/asistencia` (JSON/CSV), `/reportes/asistencia.pdf` | Pestaña Reportes: tabla, CSV y PDF con comparación vs línea base 33 % | `test/reportes_tab_test.dart`; API `tests/test_reportes.py::test_reporte_pdf` |
 
-Cobertura frontend: `flutter analyze` sin observaciones; **47 pruebas** de app y
+Cobertura frontend: `flutter analyze` sin observaciones; **53 pruebas** de app y
 **3 pruebas de contrato** (`--dart-define=API_E2E=true`).
 
-Pendiente en Flutter: reportes en PDF (HU-10, la API entrega JSON/CSV). El bloque
+El bloque
 P2 (alternativas seleccionables, filtros, widget OTP, cancelar/reprogramar) quedó
 hecho el 13/12/2026. La persistencia cifrada ya está implementada
 con `flutter_secure_storage`; SQLCipher queda como backend móvil opcional.

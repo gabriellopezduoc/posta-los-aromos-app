@@ -75,8 +75,8 @@ junto a las nuevas tareas HU-04C para dejar trazable el compromiso del Sprint.
 | HU-09 | T-09.4 | Conectar notificaciones y probar | Equipo | 1 | Parcial |
 | HU-10 | T-10.1 | Consultas agregadas de asistencia y ausentismo | Maikel Rojas | 2 | Hecho |
 | HU-10 | T-10.2 | Exportación en CSV | Maikel Rojas | 1 | Hecho |
-| HU-10 | T-10.3 | Exportación en PDF | Ricardo Aguirre | 1 | Pendiente |
-| HU-10 | T-10.4 | Comparar con la línea base del 33 % y probar | Equipo | 1 | Pendiente |
+| HU-10 | T-10.3 | Exportación en PDF | Ricardo Aguirre | 1 | **Hecho** (`/reportes/asistencia.pdf` y `?formato=pdf` con ReportLab; test E2E `test_reportes.py::test_reporte_pdf`) |
+| HU-10 | T-10.4 | Comparar con la línea base del 33 % y probar | Equipo | 1 | **Hecho**: el PDF y la pantalla de Reportes en Flutter muestran la asistencia global sobre/bajo la línea base del 33 %; cubierto por pruebas automatizadas |
 | HU-11 | T-11.1 | Vista pública de horarios, rondas, contactos y ubicación | Ricardo Aguirre | 1 | **Hecho en Flutter** (`info_tab.dart`) |
 | HU-11 | T-11.2 | Cargar y mantener contenido institucional | Maikel Rojas | 1 | Hecho en SQL seed |
 | **HU-04C** | **T-04C.1** | Modelo `OtpCita`, estados `PENDIENTE_OTP`/`PROPUESTA_VENCIDA`, retención temporal del cupo, endpoints y auditoría (RF-12) | Maikel Rojas | 1 | **Hecho en la API** (`sql/008_otp.sql`, 8 tests) |
