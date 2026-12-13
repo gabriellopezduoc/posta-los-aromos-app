@@ -1,34 +1,51 @@
-# Gradle files
-.gradle/
+# Secretos locales (nunca subir; .env.example sí se versiona)
+.env
+**/.env
+
+# Entornos virtuales de Python
+**/venv/
+**/.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+
+# Flutter / Dart
 build/
-
-# Local configuration file (sdk path, etc)
+.dart_tool/
+.flutter-plugins-dependencies
+.idea/
+*.iml
+android/local.properties
 local.properties
+coverage/
 
-# Log/OS Files
+# Node (video Remotion)
+node_modules/
+
+# Android / Gradle (del .gitignore inicial del repo; el APK se regenera con build_apk.ps1)
+.gradle/
 *.log
-
-# Android Studio generated files and folders
 captures/
 .externalNativeBuild/
 .cxx/
 *.aab
 *.apk
 output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
 misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
-
-# Keystore files
 *.jks
 *.keystore
-
-# Google Services (e.g. APIs or Firebase)
 google-services.json
-
-# Android Profiling
 *.hprof
+
+# Sistema operativo / editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
