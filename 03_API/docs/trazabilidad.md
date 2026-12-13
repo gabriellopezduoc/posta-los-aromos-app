@@ -55,12 +55,16 @@ La app vive en `../04_Aplicacion_Movil/` y consume solo esta API.
 | HU-04C | `/citas/{id}/estado-otp`, `/confirmar-codigo`, `/reenviar-codigo` | Modal offline bloqueante, propuesta, pantalla OTP | `test/offline_modal_test.dart` |
 | RF-12 | `/sync/solicitudes` (conflicto) | Aviso «La hora ya fue tomada» + alternativas | `test/sync_service_test.dart` |
 | HU-06 | `/citas/mias` | «Mis horas» | `test/api_contrato_test.dart` (contrato real) |
+| HU-08A/B | `/derivaciones/mias`, `POST /derivaciones`, `PATCH /derivaciones/{id}/estado` | Pestaña Seguimiento: solicitar derivación, ver estado y cambiarlo como personal | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
+| HU-09 | `/controles` | Controles periódicos en Seguimiento (lista + alta) | `test/seguimiento_info_test.dart` |
+| HU-11 | `/info/posta`, `/info/rondas`, `/info/emergencias` | Pestaña Información (posta, rondas, emergencias) | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
 
-Cobertura frontend: `flutter analyze` sin observaciones; **33 pruebas** de app y
+Cobertura frontend: `flutter analyze` sin observaciones; **47 pruebas** de app y
 **3 pruebas de contrato** (`--dart-define=API_E2E=true`).
 
-Pendiente en Flutter: alternativas seleccionables, filtros de agenda, prueba de
-widget de OTP y cancelar/reprogramar. La persistencia cifrada ya está implementada
+Pendiente en Flutter: reportes en PDF (HU-10, la API entrega JSON/CSV). El bloque
+P2 (alternativas seleccionables, filtros, widget OTP, cancelar/reprogramar) quedó
+hecho el 13/12/2026. La persistencia cifrada ya está implementada
 con `flutter_secure_storage`; SQLCipher queda como backend móvil opcional.
 
 Entrega móvil: `04_Aplicacion_Movil/build_apk.ps1` genera

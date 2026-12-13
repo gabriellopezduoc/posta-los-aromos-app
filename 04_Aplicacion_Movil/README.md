@@ -21,6 +21,8 @@ Aplicación de pacientes y cuidadores de la Posta Rural Los Aromos. Consume
 | Aviso «La hora ya fue tomada» con alternativas seleccionables que inician una reserva nueva (P2-1) | Implementado |
 | Pantalla OTP: código, vigencia, intentos, reenvío | Implementado |
 | «Mis horas» con estados, detalle, cancelar y reprogramar (P2-4) | Implementado |
+| Seguimiento clínico: derivaciones (solicitar, ver estado y, como personal, cambiarlo) y controles periódicos (HU-08/HU-09) | Implementado |
+| Información pública: ficha de la posta, rondas médicas y contactos de emergencia (HU-11) | Implementado |
 | APK Android instalable (`build_apk.ps1`, `dist/`) | Implementado |
 | Tema Material 3, español, Edge/Chrome/Android/iOS | Implementado |
 
@@ -183,10 +185,13 @@ flutter analyze
 flutter test
 ```
 
-Cobertura actual (**41 pruebas** de app + 3 de contrato omitidas por defecto):
+Cobertura actual (**47 pruebas** de app + 3 de contrato omitidas por defecto):
 
 - `test/api_client_test.dart`: cabeceras de idempotencia, lote FIFO, errores,
-  `/health`, query de filtros de agenda y cancelar/reprogramar (9 pruebas).
+  `/health`, query de filtros de agenda, cancelar/reprogramar, PATCH de
+  derivaciones e info pública (12 pruebas).
+- `test/seguimiento_info_test.dart`: widgets de derivaciones/controles e
+  información pública (HU-08/HU-09/HU-11) (3 pruebas).
 - `test/otp_screen_test.dart`: widget OTP — rótulo/vigencia/intentos/reenvíos,
   rechazo de código corto, confirmación y reenvío (4 pruebas, P2-3).
 - `test/offline_modal_test.dart`: texto exacto, rótulo, bloqueo ante toque
@@ -228,7 +233,9 @@ lib/
     ├── reserva/conflicto_dialog.dart
     ├── otp/otp_screen.dart
     ├── citas/mis_citas_tab.dart
-    └── propuestas/propuestas_tab.dart
+    ├── propuestas/propuestas_tab.dart
+    ├── seguimiento/seguimiento_tab.dart  # derivaciones y controles (HU-08/HU-09)
+    └── info/info_tab.dart                # información pública (HU-11)
 test/
 android/                          # proyecto Android (compileSdk 36, minSdk 24)
 dist/                             # APK compilado

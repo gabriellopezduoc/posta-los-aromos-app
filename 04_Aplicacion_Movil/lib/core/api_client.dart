@@ -60,14 +60,22 @@ class ApiClient {
         respuesta = await _cliente
             .get(uri, headers: {..._cabeceras, ...?headers})
             .timeout(const Duration(seconds: 12));
-      } else if (metodo == 'POST') {
-        respuesta = await _cliente
-            .post(
-              uri,
-              headers: {..._cabeceras, ...?headers},
-              body: cuerpo == null ? null : jsonEncode(cuerpo),
-            )
-            .timeout(const Duration(seconds: 15));
+      } else if (metodo == 'POST' || metodo == 'PATCH') {
+        respuesta = metodo == 'POST'
+            ? await _cliente
+                .post(
+                  uri,
+                  headers: {..._cabeceras, ...?headers},
+                  body: cuerpo == null ? null : jsonEncode(cuerpo),
+                )
+                .timeout(const Duration(seconds: 15))
+            : await _cliente
+                .patch(
+                  uri,
+                  headers: {..._cabeceras, ...?headers},
+                  body: cuerpo == null ? null : jsonEncode(cuerpo),
+                )
+                .timeout(const Duration(seconds: 15));
       } else {
         throw ArgumentError('Método HTTP no soportado: $metodo');
       }
@@ -255,6 +263,99 @@ class ApiClient {
     final datos = await _enviar('POST', '/sync/solicitudes', cuerpo: {
       'solicitudes': solicitudes,
     });
+    return (datos as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  // --- Seguimiento clínico (HU-08 derivaciones, HU-09 controles) ---
+
+  Future<List<Map<String, dynamic>>> misDerivaciones() async {
+    final datos = await _enviar('GET', '/derivaciones/mias');
+    return (datos as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> crearDerivacion({
+    required String centroDestino,
+    required String motivo,
+    required String clientRequestId,
+  }) async {
+    final datos = await _enviar(
+      'POST',
+      '/derivaciones',
+      cuerpo: {
+        'centro_destino': centroDestino,
+        'motivo': motivo,
+        'client_request_id': clientRequestId,
+      },
+    );
+    return Map<String, dynamic>.from(datos as Map);
+  }
+
+  /// Solo SALUD/ADMIN (la API responde 403 en otro caso).
+  Future<Map<String, dynamic>> cambiarEstadoDerivacion(
+    int derivacionId, {
+    required String estado,
+    String? observaciones,
+    required String clientRequestId,
+  }) async {
+    final datos = await _enviar(
+      'PATCH',
+      '/derivaciones/$derivacionId/estado',
+      cuerpo: {
+        'estado': estado,
+        if (observaciones != null && observaciones.isNotEmpty)
+          'observaciones': observaciones,
+        'client_request_id': clientRequestId,
+      },
+    );
+    return Map<String, dynamic>.from(datos as Map);
+  }
+
+  Future<List<Map<String, dynamic>>> misControles() async {
+    final datos = await _enviar('GET', '/controles');
+    return (datos as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> crearControl({
+    required String tipo,
+    required int periodicidadDias,
+    required String proximaFecha,
+    required String clientRequestId,
+  }) async {
+    final datos = await _enviar(
+      'POST',
+      '/controles',
+      cuerpo: {
+        'tipo': tipo,
+        'periodicidad_dias': periodicidadDias,
+        'proxima_fecha': proximaFecha,
+        'client_request_id': clientRequestId,
+      },
+    );
+    return Map<String, dynamic>.from(datos as Map);
+  }
+
+  // --- Información pública (HU-11) ---
+
+  Future<Map<String, dynamic>> infoPosta() async {
+    final datos = await _enviar('GET', '/info/posta');
+    return Map<String, dynamic>.from(datos as Map);
+  }
+
+  Future<List<Map<String, dynamic>>> rondas() async {
+    final datos = await _enviar('GET', '/info/rondas');
+    return (datos as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> emergencias() async {
+    final datos = await _enviar('GET', '/info/emergencias');
     return (datos as List)
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();

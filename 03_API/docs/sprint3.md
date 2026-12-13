@@ -62,22 +62,22 @@ junto a las nuevas tareas HU-04C para dejar trazable el compromiso del Sprint.
 
 | HU | Tarea | Descripción | Responsable | SP | Avance |
 |---|---|---|---|---:|---|
-| HU-08A | T-08A.1 | Diseñar el formulario web de derivaciones (paciente, destino, diagnóstico) | Ricardo Aguirre | 1 | API lista / UI pendiente |
+| HU-08A | T-08A.1 | Diseñar el formulario web de derivaciones (paciente, destino, diagnóstico) | Ricardo Aguirre | 1 | **Hecho en Flutter** (`seguimiento_tab.dart`: centro destino + motivo) |
 | HU-08A | T-08A.2 | Construir el endpoint de integración con la red de salud municipal | Maikel Rojas | 2 | Contrato interno listo; integración externa pendiente |
 | HU-08A | T-08A.3 | Programar la actualización de estados (Solicitada, Confirmada, Atendida) | Maikel Rojas | 1 | Hecho (máquina de estados en API) |
 | HU-08A | T-08A.4 | Pruebas de integración y seguridad de datos de salud | Equipo | 1 | Pendiente |
-| HU-08B | T-08B.1 | Pantalla de estado de derivación en la app | Ricardo Aguirre | 1 | Pendiente |
+| HU-08B | T-08B.1 | Pantalla de estado de derivación en la app | Ricardo Aguirre | 1 | **Hecho en Flutter** (`seguimiento_tab.dart`: estado visible al paciente) |
 | HU-08B | T-08B.2 | Consulta del estado desde la app | Maikel Rojas | 1 | Hecho en API |
 | HU-08B | T-08B.3 | Avisar el cambio de estado y probar el flujo | Equipo | 1 | Pendiente |
 | HU-09 | T-09.1 | Modelar programas de control (hipertensión, diabetes, embarazo, niño sano) | Maikel Rojas | 1 | Hecho |
 | HU-09 | T-09.2 | Generador de secuencias de citas preventivas | Maikel Rojas | 2 | Hecho en API |
-| HU-09 | T-09.3 | Interfaz web de calendarización | Ricardo Aguirre | 1 | Pendiente |
+| HU-09 | T-09.3 | Interfaz web de calendarización | Ricardo Aguirre | 1 | **Hecho en Flutter** (lista + alta de controles en `seguimiento_tab.dart`) |
 | HU-09 | T-09.4 | Conectar notificaciones y probar | Equipo | 1 | Parcial |
 | HU-10 | T-10.1 | Consultas agregadas de asistencia y ausentismo | Maikel Rojas | 2 | Hecho |
 | HU-10 | T-10.2 | Exportación en CSV | Maikel Rojas | 1 | Hecho |
 | HU-10 | T-10.3 | Exportación en PDF | Ricardo Aguirre | 1 | Pendiente |
 | HU-10 | T-10.4 | Comparar con la línea base del 33 % y probar | Equipo | 1 | Pendiente |
-| HU-11 | T-11.1 | Vista pública de horarios, rondas, contactos y ubicación | Ricardo Aguirre | 1 | Pendiente |
+| HU-11 | T-11.1 | Vista pública de horarios, rondas, contactos y ubicación | Ricardo Aguirre | 1 | **Hecho en Flutter** (`info_tab.dart`) |
 | HU-11 | T-11.2 | Cargar y mantener contenido institucional | Maikel Rojas | 1 | Hecho en SQL seed |
 | **HU-04C** | **T-04C.1** | Modelo `OtpCita`, estados `PENDIENTE_OTP`/`PROPUESTA_VENCIDA`, retención temporal del cupo, endpoints y auditoría (RF-12) | Maikel Rojas | 1 | **Hecho en la API** (`sql/008_otp.sql`, 8 tests) |
 | **HU-04C** | **T-04C.2** | Modal bloqueante sin red con el texto exacto acordado y botones «Entendido», «Continuar como propuesta», «Intentar de nuevo» (CA-04.5 / CA-04B.4) | Ricardo Aguirre | ½ | **Hecho en Flutter** (13/12/2026, `test/offline_modal_test.dart`) |

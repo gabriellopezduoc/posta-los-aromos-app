@@ -180,4 +180,70 @@ void main() {
     final cuerpo = jsonDecode(capturada.body) as Map<String, dynamic>;
     expect(cuerpo['cupo_id'], 12);
   });
+
+  test('cambiarEstadoDerivacion hace PATCH con estado y observaciones', () async {
+    late http.Request capturada;
+    final cliente = MockClient((solicitud) async {
+      capturada = solicitud;
+      return http.Response(
+        jsonEncode({'id': 5, 'estado': 'CONFIRMADA'}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final api = ApiClient(baseUrl: 'http://api.test', cliente: cliente);
+
+    final derivacion = await api.cambiarEstadoDerivacion(
+      5,
+      estado: 'CONFIRMADA',
+      observaciones: 'Hora asignada por el hospital',
+      clientRequestId: 'uuid-dv',
+    );
+
+    expect(derivacion['estado'], 'CONFIRMADA');
+    expect(capturada.method, 'PATCH');
+    expect(capturada.url.path, '/derivaciones/5/estado');
+    final cuerpo = jsonDecode(capturada.body) as Map<String, dynamic>;
+    expect(cuerpo['estado'], 'CONFIRMADA');
+    expect(cuerpo['observaciones'], 'Hora asignada por el hospital');
+    expect(cuerpo['client_request_id'], 'uuid-dv');
+  });
+
+  test('misDerivaciones y misControles consultan los endpoints del usuario',
+      () async {
+    final rutas = <String>[];
+    final cliente = MockClient((solicitud) async {
+      rutas.add(solicitud.url.path);
+      return http.Response('[]', 200);
+    });
+    final api = ApiClient(baseUrl: 'http://api.test', cliente: cliente);
+
+    await api.misDerivaciones();
+    await api.misControles();
+
+    expect(rutas, ['/derivaciones/mias', '/controles']);
+  });
+
+  test('info pública consulta posta, rondas y emergencias (HU-11)', () async {
+    final rutas = <String>[];
+    final cliente = MockClient((solicitud) async {
+      rutas.add(solicitud.url.path);
+      if (solicitud.url.path.endsWith('/posta')) {
+        return http.Response(
+          jsonEncode({'id': 1, 'nombre': 'Posta Los Aromos'}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('[]', 200);
+    });
+    final api = ApiClient(baseUrl: 'http://api.test', cliente: cliente);
+
+    final posta = await api.infoPosta();
+    await api.rondas();
+    await api.emergencias();
+
+    expect(posta['nombre'], 'Posta Los Aromos');
+    expect(rutas, ['/info/posta', '/info/rondas', '/info/emergencias']);
+  });
 }

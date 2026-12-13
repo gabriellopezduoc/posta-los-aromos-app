@@ -10,8 +10,10 @@ import '../../core/sync_service.dart';
 import '../agenda/agenda_tab.dart';
 import '../citas/mis_citas_tab.dart';
 import '../otp/otp_screen.dart';
+import '../info/info_tab.dart';
 import '../propuestas/propuestas_tab.dart';
 import '../reserva/conflicto_dialog.dart';
+import '../seguimiento/seguimiento_tab.dart';
 import '../reserva/reserva_flujo.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -245,6 +247,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAbrirOtp: _abrirOtp,
                   onReservarAlternativa: _reservarAlternativa,
                 ),
+                SeguimientoTab(
+                  api: widget.api,
+                  esPersonal: widget.sesion.rol == 'SALUD' ||
+                      widget.sesion.rol == 'ADMIN',
+                ),
+                InfoTab(api: widget.api),
               ],
             ),
           ),
@@ -275,6 +283,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             selectedIcon: const Icon(Icons.cloud_upload),
             label: 'Propuestas',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.monitor_heart_outlined),
+            selectedIcon: Icon(Icons.monitor_heart),
+            label: 'Seguimiento',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.info_outline),
+            selectedIcon: Icon(Icons.info),
+            label: 'Información',
           ),
         ],
       ),
