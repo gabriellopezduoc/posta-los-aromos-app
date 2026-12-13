@@ -58,9 +58,9 @@ La app vive en `../04_Aplicacion_Movil/` y consume solo esta API.
 | HU-08A/B | `/derivaciones/mias`, `POST /derivaciones`, `PATCH /derivaciones/{id}/estado` | Pestaña Seguimiento: solicitar derivación, ver estado y cambiarlo como personal | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
 | HU-09 | `/controles` | Controles periódicos en Seguimiento (lista + alta) | `test/seguimiento_info_test.dart` |
 | HU-11 | `/info/posta`, `/info/rondas`, `/info/emergencias` | Pestaña Información (posta, rondas, emergencias) | `test/seguimiento_info_test.dart`, `test/api_client_test.dart` |
-| HU-10 | `/reportes/asistencia` (JSON/CSV), `/reportes/asistencia.pdf` | Pestaña Reportes: tabla, CSV y PDF con comparación vs línea base 33 % | `test/reportes_tab_test.dart`; API `tests/test_reportes.py::test_reporte_pdf` |
+| HU-10 | `/reportes/asistencia` (JSON/CSV), `/reportes/asistencia.pdf` | **Solo panel web** (`05_Web/index.html`): tabla, CSV y PDF con comparación vs línea base 33 % (fuera del menú de la app móvil) | API `tests/test_reportes.py::test_reporte_pdf`; panel probado en navegador |
 
-Cobertura frontend: `flutter analyze` sin observaciones; **53 pruebas** de app y
+Cobertura frontend: `flutter analyze` sin observaciones; **47 pruebas** de app y
 **3 pruebas de contrato** (`--dart-define=API_E2E=true`).
 
 El bloque

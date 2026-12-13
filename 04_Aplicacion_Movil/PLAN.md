@@ -66,7 +66,7 @@ o `localhost`; la demo cumple esa condición.
 |---|---|---|---|
 | P3-1 | Android SDK y APK instalable | **Hecho** (13/12/2026) | APK firmado generado en `dist/MediaApp-0.1.0-release.apk`; firma, manifiesto y ABIs verificados. Falta la instalación en un teléfono físico. |
 | P3-2 | iOS | Bloqueado | Requiere macOS/Xcode; no disponible en este equipo. |
-| P3-3 | Panel administrativo web | Opcional | Reutiliza la API con rol `ADMIN`. |
+| P3-3 | Panel administrativo web | **Hecho mínimo** (13/12/2026) | Panel estático en `../05_Web/index.html` (login ADMIN, reportes HU-10 con CSV/PDF — fuera del menú móvil —, auditoría y agenda). |
 
 **Detalle P3-1:** se instalaron JDK 17 (Temurin) y Android command-line tools en
 `C:\Users\gabol\Android` (fuera de OneDrive), con `compileSdk 36`, `targetSdk 36`,

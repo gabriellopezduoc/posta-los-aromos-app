@@ -12,7 +12,6 @@ import '../citas/mis_citas_tab.dart';
 import '../otp/otp_screen.dart';
 import '../info/info_tab.dart';
 import '../propuestas/propuestas_tab.dart';
-import '../reportes/reportes_tab.dart';
 import '../reserva/conflicto_dialog.dart';
 import '../seguimiento/seguimiento_tab.dart';
 import '../reserva/reserva_flujo.dart';
@@ -254,11 +253,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       widget.sesion.rol == 'ADMIN',
                 ),
                 InfoTab(api: widget.api),
-                ReportesTab(
-                  api: widget.api,
-                  esPersonal: widget.sesion.rol == 'SALUD' ||
-                      widget.sesion.rol == 'ADMIN',
-                ),
               ],
             ),
           ),
@@ -299,11 +293,6 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.info_outline),
             selectedIcon: Icon(Icons.info),
             label: 'Información',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Reportes',
           ),
         ],
       ),

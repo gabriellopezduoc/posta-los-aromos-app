@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediApp Los Aromos — Panel Web (personal de salud)</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f4f7f5; color: #1a2b22; }
+  header { background: #2e5b3e; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  main { max-width: 1080px; margin: 24px auto; padding: 0 16px 48px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin-top: 0; font-size: 17px; }
+  label { display: block; font-size: 13px; margin: 10px 0 4px; color: #445; }
+  input, button { font: inherit; }
+  input[type="text"], input[type="password"], input[type="date"], input#apiBase {
+    width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #b9c4bb; border-radius: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .row > div { flex: 1 1 200px; }
+  button { background: #2e7d46; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  button.secondary { background: #e6efe9; color: #1e4d2c; border: 1px solid #9db8a6; }
+  button:disabled { opacity: .55; cursor: default; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 14px; }
+  th, td { border: 1px solid #dde5de; padding: 7px 9px; text-align: left; }
+  th { background: #eef3ee; }
+  td.num, th.num { text-align: right; }
+  .ok { color: #1e6b34; font-weight: 600; }
+  .bad { color: #a31616; font-weight: 600; }
+  .muted { color: #5b6b5f; font-size: 13px; }
+  .error { color: #a31616; margin-top: 10px; }
+  .hidden { display: none; }
+  .bar { height: 10px; background: #e3ebe4; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; background: #2e7d46; width: 0%; }
+  code { background: #eef3ee; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MediApp Los Aromos — Panel Web</h1>
+  <p>Panel administrativo del personal de salud. Los reportes (HU-10) viven aquí, fuera de la app móvil.</p>
+</header>
+
+<main>
+  <section class="card" id="loginCard">
+    <h2>Ingreso del personal</h2>
+    <p class="muted">Solo usuarios SALUD o ADMIN. Usuario demo: RUT <code>12345678-5</code> · contraseña <code>admin123</code>.</p>
+    <form id="loginForm">
+      <label for="apiBase">URL de la API</label>
+      <input type="text" id="apiBase" value="http://127.0.0.1:8000">
+      <label for="rut">RUT</label>
+      <input type="text" id="rut" autocomplete="username" placeholder="12345678-5">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" autocomplete="current-password">
+      <p><button type="submit" id="loginBtn">Ingresar</button>
+         <button type="button" class="secondary" id="demoBtn">Usar cuenta ADMIN demo</button></p>
+      <p class="error hidden" id="loginError"></p>
+    </form>
+  </section>
+
+  <div id="panel" class="hidden">
+    <section class="card">
+      <h2>Reportes de asistencia (HU-10)</h2>
+      <div class="row">
+        <div><label for="desde">Fecha desde</label><input type="date" id="desde"></div>
+        <div><label for="hasta">Fecha hasta</label><input type="date" id="hasta"></div>
+        <div>
+          <button type="button" id="loadReport">Cargar reporte</button>
+          <button type="button" class="secondary" id="dlCsv">CSV</button>
+          <button type="button" class="secondary" id="dlPdf">PDF</button>
+        </div>
+      </div>
+      <p id="reportSummary" class="muted">Sin datos cargados aún.</p>
+      <div class="bar"><div id="reportBar"></div></div>
+      <div id="reportTableWrap"></div>
+      <p class="error hidden" id="reportError"></p>
+    </section>
+
+    <section class="card">
+      <h2>Auditoría reciente (RNF-05)</h2>
+      <button type="button" class="secondary" id="loadAudit">Actualizar auditoría</button>
+      <div id="auditTableWrap"><p class="muted">Pulsa “Actualizar auditoría” para ver los últimos eventos.</p></div>
+      <p class="error hidden" id="auditError"></p>
+    </section>
+
+    <section class="card">
+      <h2>Agenda (cupos)</h2>
+      <div class="row">
+        <div><label for="agendaFecha">Fecha</label><input type="date" id="agendaFecha"></div>
+        <div><button type="button" class="secondary" id="loadAgenda">Ver cupos</button></div>
+      </div>
+      <div id="agendaTableWrap"><p class="muted">Selecciona una fecha para listar los bloques horarios.</p></div>
+      <p class="error hidden" id="agendaError"></p>
+    </section>
+
+    <p><button type="button" class="secondary" id="logoutBtn">Cerrar sesión</button></p>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LINEA_BASE = 33.0; // HU-10 / T-10.4
+let token = sessionStorage.getItem("mediapp_panel_token") || null;
+
+function apiBase() { return $("apiBase").value.replace(/\/+$/, ""); }
+function headers(extra) {
+  return Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}, extra || {});
+}
+async function apiJson(path, options) {
+  const resp = await fetch(apiBase() + path, options);
+  const texto = await resp.text();
+  let datos = null;
+  try { datos = texto ? JSON.parse(texto) : null; } catch (e) { datos = texto; }
+  if (!resp.ok) {
+    const detalle = datos && datos.detail ? String(datos.detail) : ("Error " + resp.status);
+    throw new Error(detalle);
+  }
+  return datos;
+}
+function mostrarError(id, mensaje) {
+  const el = $(id);
+  el.textContent = mensaje || "";
+  el.classList.toggle("hidden", !mensaje);
+}
+function escapar(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function refrescarVisibilidad() {
+  $("loginCard").classList.toggle("hidden", !!token);
+  $("panel").classList.toggle("hidden", !token);
+}
+
+$("demoBtn").addEventListener("click", () => {
+  $("rut").value = "12345678-5";
+  $("password").value = "admin123";
+  $("password").focus();
+});
+
+$("loginForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  mostrarError("loginError", "");
+  $("loginBtn").disabled = true;
+  try {
+    const datos = await apiJson("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ rut: $("rut").value.trim(), password: $("password").value }),
+    });
+    token = datos.access_token || datos.token;
+    if (!token) throw new Error("La API no devolvió un token.");
+    sessionStorage.setItem("mediapp_panel_token", token);
+    refrescarVisibilidad();
+  } catch (e) {
+    mostrarError("loginError", "No se pudo ingresar: " + e.message);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  token = null;
+  sessionStorage.removeItem("mediapp_panel_token");
+  refrescarVisibilidad();
+});
+
+function rangoQuery() {
+  const params = new URLSearchParams();
+  if ($("desde").value) params.set("fecha_desde", $("desde").value);
+  if ($("hasta").value) params.set("fecha_hasta", $("hasta").value);
+  const q = params.toString();
+  return q ? "?" + q : "";
+}
+
+async function cargarReporte() {
+  mostrarError("reportError", "");
+  try {
+    const filas = await apiJson("/reportes/asistencia" + rangoQuery(), { headers: headers() });
+    let total = 0, atendidas = 0;
+    for (const f of filas) { total += Number(f.total || 0); atendidas += Number(f.atendidas || 0); }
+    const global = total ? (atendidas * 100) / total : 0;
+    const sobre = global >= LINEA_BASE;
+    $("reportSummary").innerHTML =
+      "Asistencia global: <strong>" + global.toFixed(1) + "%</strong> (" + atendidas + " de " + total + ") — " +
+      (sobre ? '<span class="ok">sobre la línea base del 33 %</span>' : '<span class="bad">bajo la línea base del 33 %</span>');
+    $("reportBar").style.width = Math.min(100, Math.max(0, global)) + "%";
+    if (!filas.length) {
+      $("reportTableWrap").innerHTML = '<p class="muted">Sin datos en el rango seleccionado.</p>';
+      return;
+    }
+    let html = "<table><thead><tr><th>Profesional</th><th class='num'>Reservadas</th><th class='num'>Atendidas</th>" +
+      "<th class='num'>Canceladas</th><th class='num'>Inasistencias</th><th class='num'>Total</th><th class='num'>% asistencia</th></tr></thead><tbody>";
+    for (const f of filas) {
+      html += "<tr><td>" + escapar(f.profesional) + "</td><td class='num'>" + escapar(f.reservadas) + "</td><td class='num'>" +
+        escapar(f.atendidas) + "</td><td class='num'>" + escapar(f.canceladas) + "</td><td class='num'>" + escapar(f.inasistencias) +
+        "</td><td class='num'>" + escapar(f.total) + "</td><td class='num'>" + Number(f.porcentaje_asistencia || 0).toFixed(2) + "%</td></tr>";
+    }
+    $("reportTableWrap").innerHTML = html + "</tbody></table>";
+  } catch (e) {
+    mostrarError("reportError", "No se pudo cargar el reporte: " + e.message);
+  }
+}
+$("loadReport").addEventListener("click", cargarReporte);
+
+async function descargar(path, nombre) {
+  mostrarError("reportError", "");
+  try {
+    const resp = await fetch(apiBase() + path, { headers: headers() });
+    if (!resp.ok) throw new Error("Error " + resp.status);
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) {
+    mostrarError("reportError", "No se pudo descargar: " + e.message);
+  }
+}
+$("dlCsv").addEventListener("click", () => descargar("/reportes/asistencia.csv" + rangoQuery(), "asistencia.csv"));
+$("dlPdf").addEventListener("click", () => descargar("/reportes/asistencia.pdf" + rangoQuery(), "asistencia.pdf"));
+
+$("loadAudit").addEventListener("click", async () => {
+  mostrarError("auditError", "");
+  try {
+    const filas = await apiJson("/auditoria", { headers: headers() });
+    const ultimas = filas.slice(-50).reverse();
+    if (!ultimas.length) { $("auditTableWrap").innerHTML = '<p class="muted">Sin eventos de auditoría.</p>'; return; }
+    let html = "<table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th></tr></thead><tbody>";
+    for (const f of ultimas) {
+      html += "<tr><td>" + escapar(f.fecha_hora) + "</td><td>" + escapar(f.usuario_rut || f.usuario_id || "") +
+        "</td><td>" + escapar(f.accion) + "</td><td>" + escapar(f.entidad || "") + "</td></tr>";
+    }
+    $("auditTableWrap").innerHTML = html + "</tbody></table>";
+  } catch (e) {
+    mostrarError("auditError", "No se pudo cargar la auditoría: " + e.message);
+  }
+});
+
+$("loadAgenda").addEventListener("click", async () => {
+  mostrarError("agendaError", "");
+  try {
+    const params = new URLSearchParams({ solo_disponibles: "false" });
+    if ($("agendaFecha").value) params.set("fecha", $("agendaFecha").value);
+    const cupos = await apiJson("/agenda/cupos?" + params.toString(), { headers: headers() });
+    if (!cupos.length) { $("agendaTableWrap").innerHTML = '<p class="muted">Sin cupos para la fecha seleccionada.</p>'; return; }
+    let html = "<table><thead><tr><th>Fecha</th><th>Hora</th><th>Profesional</th><th>Estado</th></tr></thead><tbody>";
+    for (const c of cupos.slice(0, 100)) {
+      html += "<tr><td>" + escapar(c.fecha) + "</td><td>" + escapar(c.hora_inicio) + " - " + escapar(c.hora_fin) +
+        "</td><td>#" + escapar(c.profesional_id) + "</td><td>" + escapar(c.estado) + "</td></tr>";
+    }
+    $("agendaTableWrap").innerHTML = html + "</tbody></table>";
+  } catch (e) {
+    mostrarError("agendaError", "No se pudo cargar la agenda: " + e.message);
+  }
+});
+
+refrescarVisibilidad();
+</script>
+</body>
+</html>
