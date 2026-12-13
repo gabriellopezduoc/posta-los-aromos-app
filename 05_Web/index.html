@@ -109,15 +109,27 @@ function apiBase() { return $("apiBase").value.replace(/\/+$/, ""); }
 function headers(extra) {
   return Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}, extra || {});
 }
+function mensajeDeError(datos, status) {
+  // La API devuelve `detail` como string, como objeto {mensaje, ...}
+  // o como arreglo de errores de validacion [{msg, loc, ...}].
+  const d = datos && typeof datos === "object" ? datos.detail : null;
+  if (typeof d === "string" && d) return d;
+  if (Array.isArray(d) && d.length) {
+    return d.map((e) => (e && e.msg ? String(e.msg) : String(e))).join(" · ");
+  }
+  if (d && typeof d === "object") {
+    if (d.mensaje) return String(d.mensaje);
+    return JSON.stringify(d);
+  }
+  if (typeof datos === "string" && datos) return datos;
+  return "Error " + status;
+}
 async function apiJson(path, options) {
   const resp = await fetch(apiBase() + path, options);
   const texto = await resp.text();
   let datos = null;
   try { datos = texto ? JSON.parse(texto) : null; } catch (e) { datos = texto; }
-  if (!resp.ok) {
-    const detalle = datos && datos.detail ? String(datos.detail) : ("Error " + resp.status);
-    throw new Error(detalle);
-  }
+  if (!resp.ok) throw new Error(mensajeDeError(datos, resp.status));
   return datos;
 }
 function mostrarError(id, mensaje) {
@@ -147,6 +159,7 @@ $("loginForm").addEventListener("submit", async (ev) => {
   try {
     const datos = await apiJson("/auth/login", {
       method: "POST",
+      headers: headers(),
       body: JSON.stringify({ rut: $("rut").value.trim(), password: $("password").value }),
     });
     token = datos.access_token || datos.token;
