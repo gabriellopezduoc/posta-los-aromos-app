@@ -34,7 +34,7 @@ Trazabilidad (informe RQY1101):
 from __future__ import annotations
 
 import enum
-from datetime import datetime, timezone
+from datetime import datetime, time as dt_time, timezone
 
 from sqlalchemy import (
     Boolean,
@@ -46,6 +46,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Time,
     Text,
     TypeDecorator,
     UniqueConstraint,
@@ -87,17 +88,25 @@ class UTCNaive(TypeDecorator):
 
 
 class HoraStr(TypeDecorator):
-    """Expone las columnas ``time`` de Postgres como strings ``"HH:MM"``."""
+    """Expone las columnas ``time`` de Postgres como strings ``"HH:MM"``.
 
-    impl = String(5)
+    Al escribir se enlaza como ``time`` real: con ``impl = String`` el
+    driver enviaba VARCHAR y Postgres rechazaba el INSERT
+    (``DatatypeMismatch`` al generar cupos contra Supabase; en SQLite de
+    tests no se notaba porque no hay tipado estricto).
+    """
+
+    impl = Time
     cache_ok = True
 
     def process_bind_param(self, value, dialect):
         if value is None:
             return None
+        if isinstance(value, dt_time):
+            return value
         if hasattr(value, "strftime"):
-            return value.strftime("%H:%M")
-        return str(value)[:5]
+            return dt_time(value.hour, value.minute)
+        return dt_time.fromisoformat(str(value)[:5])
 
     def process_result_value(self, value, dialect):
         if value is None:
