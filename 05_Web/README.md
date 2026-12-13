@@ -7,7 +7,10 @@ Supabase directamente.
 **Los reportes (HU-10) viven solo aquí**: se quitaron del menú de la app
 móvil (Flutter) y este panel concentra las funciones administrativas:
 reporte de asistencia con CSV/PDF y comparación contra la línea base del
-33 %, agenda de cupos y log de auditoría.
+33 %, **registro de asistencia** (agenda por profesional con acciones
+confirmar / marcar atendida / cancelar / avisar inasistencia que alimentan
+los contadores reservadas–atendidas–canceladas–inasistencias), agenda de
+cupos y log de auditoría.
 
 ## Cómo ejecutarlo
 

@@ -79,6 +79,28 @@
     </section>
 
     <section class="card">
+      <h2>Registro de asistencia — agenda del profesional</h2>
+      <p class="muted">
+        Marca las horas como <strong>atendida</strong>, <strong>cancelada</strong> o con
+        <strong>aviso de inasistencia</strong>; esos movimientos alimentan los conteos del
+        reporte de arriba (reservadas / atendidas / canceladas / inasistencias).
+        Las reglas REG-02/REG-03 las valida la API.
+      </p>
+      <div class="row">
+        <div>
+          <label for="profesional">Profesional</label>
+          <select id="profesional" style="width:100%; padding:9px 10px; border:1px solid #b9c4bb; border-radius:8px;">
+            <option value="">Cargando profesionales…</option>
+          </select>
+        </div>
+        <div><label for="citasFecha">Fecha (opcional)</label><input type="date" id="citasFecha"></div>
+        <div><button type="button" id="loadCitas">Ver citas</button></div>
+      </div>
+      <div id="citasTableWrap"><p class="muted">Elige un profesional y pulsa “Ver citas”.</p></div>
+      <p class="error hidden" id="citasError"></p>
+    </section>
+
+    <section class="card">
       <h2>Auditoría reciente (RNF-05)</h2>
       <button type="button" class="secondary" id="loadAudit">Actualizar auditoría</button>
       <div id="auditTableWrap"><p class="muted">Pulsa “Actualizar auditoría” para ver los últimos eventos.</p></div>
@@ -141,9 +163,95 @@ function escapar(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+let profesionalesCargados = false;
 function refrescarVisibilidad() {
   $("loginCard").classList.toggle("hidden", !!token);
   $("panel").classList.toggle("hidden", !token);
+  if (token && !profesionalesCargados) {
+    profesionalesCargados = true;
+    cargarProfesionales();
+  }
+  if (!token) profesionalesCargados = false;
+}
+
+async function cargarProfesionales() {
+  try {
+    const profesionales = await apiJson("/agenda/profesionales", { headers: headers() });
+    const sel = $("profesional");
+    sel.innerHTML = profesionales.map((p) =>
+      '<option value="' + escapar(p.id) + '">' + escapar(p.nombre || ("Profesional #" + p.id)) + "</option>"
+    ).join("");
+  } catch (e) {
+    $("profesional").innerHTML = '<option value="">No se pudieron cargar</option>';
+    mostrarError("citasError", "No se pudieron cargar los profesionales: " + e.message);
+  }
+}
+
+const TERMINALES = ["ATENDIDA", "CANCELADA", "INASISTENCIA", "INASISTENCIA_AVISADA", "PROPUESTA_VENCIDA"];
+function botonesAccion(cita) {
+  if (TERMINALES.includes(cita.estado)) return '<span class="muted">—</span>';
+  const id = Number(cita.id);
+  let html = "";
+  if (cita.estado === "PENDIENTE_OTP" || cita.estado === "RESERVADA") {
+    html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'confirmar'\">Confirmar</button> ";
+  }
+  if (cita.estado === "CONFIRMADA" || cita.estado === "RESERVADA") {
+    html += '<button type="button" onclick="accionCita(' + id + ",'atendida'\">Marcar atendida</button> ";
+  }
+  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'cancelar'\">Cancelar</button> ";
+  html += '<button type="button" class="secondary" onclick="accionCita(' + id + ",'inasistencia'\">Avisar inasistencia</button>";
+  return html;
+}
+
+async function cargarCitas() {
+  mostrarError("citasError", "");
+  const profesionalId = $("profesional").value;
+  if (!profesionalId) { mostrarError("citasError", "Primero carga un profesional."); return; }
+  try {
+    const params = new URLSearchParams({ profesional_id: profesionalId });
+    if ($("citasFecha").value) params.set("fecha", $("citasFecha").value);
+    const citas = await apiJson("/citas/agenda?" + params.toString(), { headers: headers() });
+    if (!citas.length) { $("citasTableWrap").innerHTML = '<p class="muted">Sin citas para este profesional' + ($("citasFecha").value ? " en la fecha elegida" : "") + ".</p>"; return; }
+    let html = "<table><thead><tr><th>Fecha · hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th><th>Registro de asistencia</th></tr></thead><tbody>";
+    for (const c of citas) {
+      html += "<tr><td>" + escapar(c.fecha || "") + " " + escapar(c.hora_inicio || "") + "</td><td>#" + escapar(c.paciente_id) +
+        "</td><td>" + escapar(c.motivo || "") + "</td><td>" + escapar(c.estado || "") + "</td><td>" + botonesAccion(c) + "</td></tr>";
+    }
+    $("citasTableWrap").innerHTML = html + "</tbody></table>";
+  } catch (e) {
+    mostrarError("citasError", "No se pudieron cargar las citas: " + e.message);
+  }
+}
+$("loadCitas").addEventListener("click", cargarCitas);
+
+async function accionCita(horaId, tipo) {
+  mostrarError("citasError", "");
+  try {
+    if (tipo === "confirmar") {
+      await apiJson("/citas/" + horaId + "/confirmar", { method: "PATCH", headers: headers() });
+    } else if (tipo === "atendida") {
+      if (!confirm("¿Marcar la hora #" + horaId + " como ATENDIDA? Esto sube el contador de atendidas en el reporte.")) return;
+      await apiJson("/citas/" + horaId + "/atendida", { method: "PATCH", headers: headers() });
+    } else if (tipo === "cancelar") {
+      if (!confirm("¿Cancelar la hora #" + horaId + "? El cupo se libera y la cita queda CANCELADA (sujeto a REG-03).")) return;
+      await apiJson("/citas/" + horaId + "/cancelar", {
+        method: "POST",
+        headers: headers({ "Idempotency-Key": crypto.randomUUID() }),
+      });
+    } else if (tipo === "inasistencia") {
+      const motivo = prompt("Motivo del aviso de inasistencia (opcional):", "No pudo asistir");
+      if (motivo === null) return;
+      await apiJson("/citas/" + horaId + "/inasistencia", {
+        method: "POST",
+        headers: headers({ "Idempotency-Key": crypto.randomUUID() }),
+        body: JSON.stringify({ motivo: motivo || null }),
+      });
+    }
+    await cargarCitas();
+    await cargarReporte(); // refresca los conteos del reporte con el nuevo estado
+  } catch (e) {
+    mostrarError("citasError", "No se pudo registrar el movimiento: " + e.message);
+  }
 }
 
 $("demoBtn").addEventListener("click", () => {
