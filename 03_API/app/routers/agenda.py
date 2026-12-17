@@ -1,6 +1,6 @@
 """HU-03 / HU-07A: catálogos, plantillas y cupos."""
 
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -20,6 +20,7 @@ from app.models import (
 from app.schemas import (
     BloquearCupoIn,
     CupoOut,
+    CuposPuntualesIn,
     EspecialidadIn,
     EspecialidadOut,
     GenerarCuposIn,
@@ -153,6 +154,71 @@ def generar(
     )
     db.commit()
     return {"cupos_creados": creados}
+
+
+@router.post("/cupos/puntuales")
+def generar_cupos_puntuales(
+    datos: CuposPuntualesIn,
+    request: Request,
+    usuario: Usuario = Depends(require_roles(Rol.SALUD, Rol.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Crea cupos solo en las fechas indicadas, sin alterar plantillas semanales."""
+    profesional = db.get(Profesional, datos.profesional_id)
+    if profesional is None or not profesional.activo:
+        raise HTTPException(status_code=404, detail="Profesional no encontrado o inactivo")
+
+    inicio = datetime.strptime(datos.hora_inicio, "%H:%M")
+    fin = datetime.strptime(datos.hora_fin, "%H:%M")
+    if fin <= inicio:
+        raise HTTPException(status_code=400, detail="hora_fin debe ser mayor a hora_inicio")
+
+    duracion = timedelta(minutes=datos.duracion_minutos)
+    creados = 0
+    existentes = 0
+    for fecha in sorted(set(datos.fechas)):
+        actual = inicio
+        while actual + duracion <= fin:
+            hora_fin = actual + duracion
+            hora_inicio_texto = actual.strftime("%H:%M")
+            hora_fin_texto = hora_fin.strftime("%H:%M")
+            existente = db.scalar(
+                select(Cupo).where(
+                    Cupo.profesional_id == datos.profesional_id,
+                    Cupo.fecha == fecha,
+                    Cupo.hora_inicio == hora_inicio_texto,
+                )
+            )
+            if existente is not None:
+                existentes += 1
+            else:
+                db.add(
+                    Cupo(
+                        profesional_id=datos.profesional_id,
+                        fecha=fecha,
+                        hora_inicio=hora_inicio_texto,
+                        hora_fin=hora_fin_texto,
+                        estado=EstadoCupo.DISPONIBLE,
+                    )
+                )
+                creados += 1
+            actual = hora_fin
+
+    db.flush()
+    _auditar(
+        db,
+        usuario,
+        request,
+        "GENERAR_CUPOS_PUNTUALES",
+        "cupos",
+        0,
+    )
+    db.commit()
+    return {
+        "cupos_creados": creados,
+        "cupos_ya_existentes": existentes,
+        "fechas": [f.isoformat() for f in sorted(set(datos.fechas))],
+    }
 
 
 @router.get("/cupos", response_model=list[CupoOut])

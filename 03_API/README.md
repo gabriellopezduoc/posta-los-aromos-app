@@ -70,7 +70,7 @@ El login es **JWT propio con RUT + password**. El token se envía como
 |---|---|
 | Autenticación | `POST /auth/registro`, `POST /auth/login`, `GET /auth/me` |
 | Representados | `POST/GET /representados`, `DELETE /representados/{id}` (máx. 5 activos) |
-| Agenda | `GET/POST /agenda/especialidades`, `/profesionales`, `/plantillas`, `POST /agenda/cupos/generar`, `GET /agenda/cupos`, `PATCH /agenda/cupos/{id}/bloquear\|/liberar` |
+| Agenda | `GET/POST /agenda/especialidades`, `/profesionales`, `/plantillas`, `POST /agenda/cupos/generar` (desde plantillas semanales), `POST /agenda/cupos/puntuales` (solo fechas indicadas, sin recurrencia), `GET /agenda/cupos`, `PATCH /agenda/cupos/{id}/bloquear\|/liberar` |
 | Citas | `POST /citas`, `GET /citas/mias`, `GET /citas/{id}`, `POST /citas/{id}/reprogramar\|/cancelar\|/inasistencia`, `PATCH /citas/{id}/confirmar\|/atendida` |
 | Confirmación OTP (RF-12) | `POST /citas/{id}/confirmar-codigo`, `POST /citas/{id}/reenviar-codigo`, `GET /citas/{id}/estado-otp` (idénticos en `/horas`) |
 | Alias | `POST/GET /horas...` (mismo comportamiento que `/citas`, para compatibilidad) |
@@ -206,7 +206,7 @@ Todos son idempotentes (`IF NOT EXISTS`, bloques `DO`). Ver `docs/mapeo_supabase
 & ".venv\Scripts\python.exe" -m pytest -q
 ```
 
-27 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
+28 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
 idempotencia, FIFO con alternativas, auditoría, reportes, derivaciones e info pública. La
 matriz `RF → HU → endpoint → test` está en `docs/trazabilidad.md` y el plan del Sprint 3 en
 `docs/sprint3.md`.
@@ -249,7 +249,7 @@ app/
   routers/           12 routers (citas y horas exponen los 3 endpoints OTP)
   workers/           scheduler APScheduler (expira OTP + recordatorios + FIFO)
 sql/                 8 archivos revisables
-tests/               27 pruebas pytest
+tests/               28 pruebas pytest
 docs/sprint3.md      planificación del Sprint 3 (HU-04C + cierre visual)
 main.py              wrapper para uvicorn
 ```

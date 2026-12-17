@@ -10,7 +10,7 @@ y una prueba automatizada. Los códigos de HU siguen el refinamiento del informe
 | RF-01 | HU-01 | Login JWT propio (RUT + password) y perfil | `POST /auth/login`, `GET /auth/me` | `tests/test_auth.py::test_registro_login_y_perfil`, `::test_login_contraseña_incorrecta` |
 | RF-02 | HU-02 | Alta de representados; REG-04 máx. 5 activos | `POST /representados`, `GET /representados` | `tests/test_reglas.py::test_reg04_maximo_cinco_representados` |
 | RF-03 | HU-03 | Consulta de cupos disponibles por profesional/especialidad/fecha | `GET /agenda/cupos` | `tests/test_reportes.py::test_reportes_json_y_csv` (fixture `crear_cupo`) |
-| RF-03 | HU-07A | Catálogos, plantillas y generación de cupos | `POST /agenda/especialidades`, `/profesionales`, `/plantillas`, `/cupos/generar` | Cubierto por `tests/conftest.py::sembrar` + smoke test `/docs` |
+| RF-03 | HU-07A | Catálogos, plantillas y generación de cupos | `POST /agenda/especialidades`, `/profesionales`, `/plantillas`, `/cupos/generar`, `/cupos/puntuales` (fechas concretas sin recurrencia) | `tests/test_reportes.py::test_generar_cupos_puntuales_no_crea_recurrencia_ni_duplica` + seed |
 | RF-04 | HU-04A | Reserva online con REG-02 (≥12 h) | `POST /citas` | `tests/test_reglas.py::test_reg02_rechaza_menos_de_12_horas` |
 | RF-04 | HU-04A | CA-05.4 (12–24 h sin recordatorio; >24 h con recordatorio) | `POST /citas` | `tests/test_reglas.py::test_ca054_12_a_24h_solo_confirmacion` |
 | RF-04 | HU-04A | Idempotencia de la reserva | `POST /citas` + `Idempotency-Key` | `tests/test_reglas.py::test_idempotencia_no_duplica_cita` |
@@ -36,7 +36,7 @@ y una prueba automatizada. Los códigos de HU siguen el refinamiento del informe
 ## Cobertura
 
 ```text
-27 tests, 0 fallos  (python -m pytest -q)
+28 tests, 0 fallos  (python -m pytest -q)
 ```
 
 El detalle del Sprint 3 (objetivo, backlog, tareas y pendientes Flutter) está en

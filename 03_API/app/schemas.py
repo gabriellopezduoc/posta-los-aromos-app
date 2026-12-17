@@ -137,6 +137,16 @@ class GenerarCuposIn(BaseModel):
     profesional_id: int | None = None
 
 
+class CuposPuntualesIn(BaseModel):
+    """Generación de cupos para fechas concretas, sin crear recurrencia semanal."""
+
+    profesional_id: int
+    fechas: list[date] = Field(..., min_length=1, max_length=7)
+    hora_inicio: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    hora_fin: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    duracion_minutos: int = Field(default=30, ge=10, le=180)
+
+
 class CupoOut(ORMBase):
     id: int
     profesional_id: int
