@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     otp_max_reenvios: int = 2
     otp_reenvio_minutos: int = 1
     otp_canal: str = "EMAIL"  # EMAIL, SMS o AMBOS; el gateway se configura aparte
+    # Solo para demostraciones locales explícitas (run_demo.ps1). En producción
+    # debe permanecer sin configurar para usar códigos aleatorios.
+    otp_demo_code: str | None = None
 
     # Recordatorios y controles periódicos
     reminder_hours_before: int = 24

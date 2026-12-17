@@ -36,7 +36,7 @@ y una prueba automatizada. Los códigos de HU siguen el refinamiento del informe
 ## Cobertura
 
 ```text
-28 tests, 0 fallos  (python -m pytest -q)
+30 tests, 0 fallos  (python -m pytest -q)
 ```
 
 El detalle del Sprint 3 (objetivo, backlog, tareas y pendientes Flutter) está en

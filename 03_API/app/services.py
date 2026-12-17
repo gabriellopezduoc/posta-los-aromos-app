@@ -277,7 +277,18 @@ def buscar_alternativas(
 # RF-12 / HU-04C: confirmación con código OTP
 # --------------------------------------------------------------------------- #
 def generar_codigo_otp() -> str:
-    """Código numérico aleatorio. Se expone para poder fijarlo en los tests."""
+    """Código aleatorio; permite un código fijo solo en la demo con webhook."""
+    codigo_demo = settings.otp_demo_code
+    if codigo_demo is not None:
+        if settings.notification_backend.lower() != "webhook":
+            raise RuntimeError(
+                "OTP_DEMO_CODE solo se permite con NOTIFICATION_BACKEND=webhook"
+            )
+        if len(codigo_demo) != settings.otp_longitud or not codigo_demo.isdigit():
+            raise ValueError(
+                f"OTP_DEMO_CODE debe tener {settings.otp_longitud} dígitos"
+            )
+        return codigo_demo
     return f"{secrets.randbelow(10 ** settings.otp_longitud):0{settings.otp_longitud}d}"
 
 

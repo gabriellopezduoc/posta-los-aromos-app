@@ -175,6 +175,10 @@ gateway de prueba. Cada envío, fallo, expiración y confirmación queda en `log
 - Backend de notificaciones `log` por defecto; cambiar a `webhook` con
   `NOTIFICATION_WEBHOOK_URL`. Contrato listo para FCM/SMS: no se necesita
   `google-services.json` en el prototipo.
+- En `04_Aplicacion_Movil/run_demo.ps1`, el OTP es fijo (`123456`) para facilitar
+  las demostraciones; solo se activa junto a `NOTIFICATION_BACKEND=webhook` en
+  ese proceso local. En configuración normal/producción no establecer
+  `OTP_DEMO_CODE`: se generan códigos aleatorios.
 - No hay API del CESFAM: `derivaciones` usa estados internos
   `SOLICITADA → CONFIRMADA → ATENDIDA / RECHAZADA` y deja constancia del webhook simulado.
 
@@ -206,7 +210,7 @@ Todos son idempotentes (`IF NOT EXISTS`, bloques `DO`). Ver `docs/mapeo_supabase
 & ".venv\Scripts\python.exe" -m pytest -q
 ```
 
-28 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
+30 pruebas cubren REG-01 a REG-04, CA-05.4, RF-12/CA-05.5-.7 (OTP por correo y SMS),
 idempotencia, FIFO con alternativas, auditoría, reportes, derivaciones e info pública. La
 matriz `RF → HU → endpoint → test` está en `docs/trazabilidad.md` y el plan del Sprint 3 en
 `docs/sprint3.md`.
@@ -249,7 +253,7 @@ app/
   routers/           12 routers (citas y horas exponen los 3 endpoints OTP)
   workers/           scheduler APScheduler (expira OTP + recordatorios + FIFO)
 sql/                 8 archivos revisables
-tests/               28 pruebas pytest
+tests/               30 pruebas pytest
 docs/sprint3.md      planificación del Sprint 3 (HU-04C + cierre visual)
 main.py              wrapper para uvicorn
 ```

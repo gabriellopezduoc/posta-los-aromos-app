@@ -58,6 +58,7 @@ $apiLan = if ($ipLan) { "http://${ipLan}:8000" } else { $apiLocal }
 
 # Variables solo para los procesos hijos de esta demo.
 $env:OTP_CANAL = "SMS"
+$env:OTP_DEMO_CODE = "123456"
 $env:NOTIFICATION_BACKEND = "webhook"
 $env:NOTIFICATION_WEBHOOK_URL = "http://127.0.0.1:8090/webhook"
 $env:PYTHONUNBUFFERED = "1"
@@ -81,6 +82,7 @@ if ($Lan) {
 }
 Write-Host "Gateway:  http://127.0.0.1:8090/webhook"
 Write-Host "OTP:      $otpFile"
+Write-Host "OTP demo: 123456 (solo para esta demostracion local)"
 Write-Host ""
 
 $gateway = $null

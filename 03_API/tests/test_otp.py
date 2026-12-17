@@ -19,6 +19,23 @@ from app.models import (
 from app.scheduling import ahora_utc_naive
 
 
+def test_codigo_demo_fijo_requiere_webhook(monkeypatch):
+    monkeypatch.setattr(services.settings, "otp_demo_code", "123456")
+    monkeypatch.setattr(services.settings, "notification_backend", "webhook")
+    assert services.generar_codigo_otp() == "123456"
+
+    monkeypatch.setattr(services.settings, "notification_backend", "log")
+    with pytest.raises(RuntimeError, match="solo se permite con NOTIFICATION_BACKEND=webhook"):
+        services.generar_codigo_otp()
+
+
+def test_codigo_demo_fijo_debe_tener_seis_digitos(monkeypatch):
+    monkeypatch.setattr(services.settings, "otp_demo_code", "12345")
+    monkeypatch.setattr(services.settings, "notification_backend", "webhook")
+    with pytest.raises(ValueError, match="debe tener 6 dígitos"):
+        services.generar_codigo_otp()
+
+
 @pytest.fixture()
 def codigo_fijo(monkeypatch):
     monkeypatch.setattr(services, "generar_codigo_otp", lambda: "123456")
